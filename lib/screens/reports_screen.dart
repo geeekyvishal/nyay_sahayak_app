@@ -3,12 +3,6 @@ import 'package:fl_chart/fl_chart.dart';
 import '../api/api_service.dart';
 import '../models/report_summary_model.dart';
 
-/*
-  NOTE: This file uses the latest syntax for the 'fl_chart' package.
-  If you still see errors after saving this file, you MUST follow the
-  environment refresh steps in the chat to update your packages.
-*/
-
 class ReportsScreen extends StatefulWidget {
   const ReportsScreen({super.key});
 
@@ -39,7 +33,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
             return const Center(child: CircularProgressIndicator());
           }
           if (snapshot.hasError) {
-            return Center(child: Text('Error: ${snapshot.error}'));
+            return Center(child: Text('Error loading reports: ${snapshot.error}'));
           }
           if (!snapshot.hasData) {
             return const Center(child: Text('No report data available.'));
@@ -122,6 +116,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
     return PieChart(PieChartData(sections: sections, centerSpaceRadius: 0));
   }
 
+  // This entire method has been rewritten for fl_chart v0.68.0
   Widget _buildBarChart(Map<String, int> data) {
     final barGroups = data.entries.map((entry) {
       final index = data.keys.toList().indexOf(entry.key);
@@ -129,7 +124,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
         x: index,
         barRods: [
           BarChartRodData(
-            toY: entry.value.toDouble(),
+            toY: entry.value.toDouble(), // Correct parameter name is 'toY'
             color: Colors.indigo,
             width: 20,
             borderRadius: BorderRadius.zero,
@@ -138,6 +133,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
       );
     }).toList();
 
+    // Corrected function for bottom titles widget
     Widget getBottomTitles(double value, TitleMeta meta) {
       const style = TextStyle(fontSize: 10);
       String text;
@@ -156,15 +152,17 @@ class _ReportsScreenState extends State<ReportsScreen> {
     return BarChart(
       BarChartData(
         barGroups: barGroups,
+        // Corrected TitlesData structure
         titlesData: FlTitlesData(
           show: true,
-          bottomTitles: AxisTitles(
+          bottomTitles: AxisTitles( // Titles must be wrapped in AxisTitles
             sideTitles: SideTitles(
               showTitles: true,
               reservedSize: 30,
-              getTitlesWidget: getBottomTitles,
+              getTitlesWidget: getBottomTitles, // Correct parameter name
             ),
           ),
+          // Correct structure for other titles
           leftTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
           topTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
           rightTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
